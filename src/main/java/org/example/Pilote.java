@@ -17,7 +17,7 @@ public class Pilote extends Employe {
         return licence;
     }
 
-    public double getHeuresDeVol() {           
+    public double getHeuresDeVol() {
         return heuresDeVol;
     }
 
