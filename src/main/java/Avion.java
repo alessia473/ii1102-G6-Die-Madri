@@ -1,3 +1,5 @@
+import java.util.ArrayList;
+import java.time.LocalDateTime;
 public class Avion {
     private String immatriculation;
     private String modele;
@@ -30,5 +32,14 @@ public Avion(String immatriculation, String modele, int capacite) {
 
     public void setCapacite(int capacite) {
         this.capacite = capacite;
+    }
+    private ArrayList<Vol> vols = new ArrayList<>();
+    public boolean verifierDisponibilite(LocalDateTime depart, LocalDateTime arrivee) {
+        for (Vol vol : vols) {
+            if (depart.isBefore(vol.getDateHeureArrivee()) && arrivee.isAfter(vol.getDateHeureDepart())) {
+                return false;
+            }
+        }
+        return true;
     }
 }
