@@ -1,3 +1,5 @@
+package org.example;
+
 public class Reservation {
     private int numeroReservation;
     private String dateReservation;
