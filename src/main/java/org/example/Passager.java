@@ -1,12 +1,17 @@
 package org.example;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Passager extends Personne {
     private String passeport;
+    private List<Reservation> reservations;
 
     public Passager(String identifiant, String nom, String adresse, String contact, String passeport) {
-
         super(identifiant, nom, adresse, contact);
         this.passeport = passeport;
+        this.reservations = new ArrayList<>();
     }
 
     public String getPasseport() {
@@ -17,10 +22,22 @@ public class Passager extends Personne {
         this.passeport = passeport;
     }
 
+    public void ajouterReservation(Reservation reservation) {
+        reservations.add(reservation);
+    }
+
+    public List<Reservation> obtenirReservations() {
+        return Collections.unmodifiableList(reservations);
+    }
+
+    public boolean annulerReservation(int numeroReservation) {
+        for (Reservation r : reservations) {
+            if (r.getNumeroReservation() == numeroReservation) {
+                r.setStatut("annulée");
+                return true;
+            }
+        }
+        return false;
+    }
 }
-
-
-
-
-
 
