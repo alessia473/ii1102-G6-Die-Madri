@@ -8,6 +8,14 @@ public class Vol {
         this.dateHeureArrivee = dateHeureArrivee;
     }
 
+    public void setDateHeureDepart(LocalDateTime dateHeureDepart) {
+        this.dateHeureDepart = dateHeureDepart;
+    }
+
+    public void setDateHeureArrivee(LocalDateTime dateHeureArrivee) {
+        this.dateHeureArrivee = dateHeureArrivee;
+    }
+
     public LocalDateTime getDateHeureDepart() {
         return dateHeureDepart;
     }
