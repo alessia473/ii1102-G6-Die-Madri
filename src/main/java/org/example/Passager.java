@@ -30,6 +30,14 @@ public class Passager extends Personne {
         return Collections.unmodifiableList(reservations);
     }
 
+    public Reservation obtenirReservations(int numeroReservation) {
+        for (Reservation r : reservations) {
+            if (r.getNumeroReservation() == numeroReservation) {                return r;
+            }
+        }
+        return null;
+    }
+
     public boolean annulerReservation(int numeroReservation) {
         for (Reservation r : reservations) {
             if (r.getNumeroReservation() == numeroReservation && !"ANNULEE".equals(r.getStatut())) {
