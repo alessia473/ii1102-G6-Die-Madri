@@ -41,4 +41,19 @@ class PassagerTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> passager.obtenirReservations().add(new Reservation(2, "2026-12-04", "confirmée")));
     }
+
+    @Test
+    void doubleAnnulationRefusee() {
+        passager.ajouterReservation(new Reservation(1, "2026-12-04", "confirmée"));
+        passager.annulerReservation(1);                  // 1ʳᵉ annulation
+        assertFalse(passager.annulerReservation(1));    // 2ᵉ annulation : doit renvoyer false
+    }
+
+    @Test
+    void obtenirReservationParNumero() {
+        Reservation r = new Reservation(1, "2026-12-04", "confirmée");
+        passager.ajouterReservation(r);
+        assertEquals(r, passager.obtenirReservations(1));    // doit renvoyer r
+        assertNull(passager.obtenirReservations(99));        // numéro inconnu : doit renvoyer null
+    }
 }
