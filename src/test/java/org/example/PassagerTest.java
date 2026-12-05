@@ -29,8 +29,7 @@ class PassagerTest {
         Reservation r = new Reservation(1, "2026-12-04", "confirmée");
         passager.ajouterReservation(r);
         passager.annulerReservation(1);
-        assertEquals("annulée", r.getStatut());
-    }
+        assertEquals("ANNULEE", r.getStatut());    }
 
     @Test
     void numeroInexistant() {

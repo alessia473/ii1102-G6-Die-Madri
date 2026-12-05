@@ -32,12 +32,11 @@ public class Passager extends Personne {
 
     public boolean annulerReservation(int numeroReservation) {
         for (Reservation r : reservations) {
-            if (r.getNumeroReservation() == numeroReservation) {
-                r.setStatut("annulée");
+            if (r.getNumeroReservation() == numeroReservation && !"ANNULEE".equals(r.getStatut())) {
+                r.setStatut("ANNULEE");
                 return true;
             }
         }
         return false;
     }
 }
-
