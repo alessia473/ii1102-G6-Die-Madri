@@ -27,5 +27,3 @@ le texte de l'issue #4 : implémenter `annulerReservation()` et `obtenirReservat
 - **git :** un conflit est apparu sur `Aeroport.java` et `Vol.java`, je l'ai résolu en gardant la version de ma branche, puisque ces fichiers ne concernent pas cette issue.
 
 ### ce que je retiens
-
-le code généré est correct sur le fond, mais il faut vérifier l'énoncé et le diagramme avant de rédiger une issue, et relire l'organisation des fichiers (packages, dossiers de tests) que l'ia ne voit pas.
