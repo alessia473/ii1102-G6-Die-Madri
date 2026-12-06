@@ -5,6 +5,8 @@ public class Personne {
     private String identifiant;
     private String adresse;
     private String contact;
+    private String prenom;
+
 
     public Personne(String identifiant, String nom, String adresse, String contact) {
         this.nom = nom;
@@ -35,6 +37,9 @@ public void obtenirInfos() {
     public String getNom() {
         return nom;
     }
+    public String getPrenom() {
+        return prenom;
+    }
     public void setNom(String nom){
         this.nom = nom;
     }
@@ -42,8 +47,10 @@ public void obtenirInfos() {
     public void setAdresse(String adresse) {
         this.adresse = adresse;
     }
-
     public void setContact(String contact) {
         this.contact = contact;
+    }
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
     }
 }
