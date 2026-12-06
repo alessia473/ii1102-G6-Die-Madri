@@ -2,6 +2,8 @@
 | Date | Issue / PR | Outil | Demande faite à l'IA | Gardé | Rejeté / corrigé (pourquoi) |
 |------|------------|-------|----------------------|-------|-----------------------------|
 | 04/12 | #4 / #24 | Claude | Implémenter annulerReservation() et obtenirReservations() dans Passager, avec tests JUnit | Liste non modifiable, annulation par numéro avec retour true/false, ajouterReservation(), 5 tests | pom.xml invalide ; pas de recherche par numéro dans obtenirReservations() ; double annulation acceptée ; tests incomplets. Corrigé dans #28 (voir détail ci-dessous) |
+| 06/12 | #33 / #33 | Claude | Adapter le client http du slide 18 : FlightApiClient, OffreVol, HttpFlightApiClient et Compagnie.importerVolsDepuisApi avec gestion de l'IOException | Interface, record, client okhttp/jackson, try/catch sur IOException, dépendances du pom | Adapté à notre Vol (ordre du constructeur, prix, état PREVU) ; pom.xml mal structuré corrigé ; importerVolsDepuisApi perdue dans la fusion avec main, réintégrée à la main |
+
 ## issue #4 : passager, annulerReservation() et obtenirReservations()
 
 - **date :** 4 décembre 2026
@@ -37,3 +39,27 @@ le texte de l'issue #4 : implémenter `annulerReservation()` et `obtenirReservat
 
 -le code généré est correct sur le fond, mais il faut vérifier l'énoncé et le diagramme avant de rédiger une issue, et relire l'organisation des fichiers (packages, dossiers de tests) que l'ia ne voit pas.
 - les tests générés par l'IA passaient tous, mais ils ne vérifiaient pas les cas limites. Il faut relire le code de l'IA avant le merge, et vérifier soi-même que `mvn test` tourne vraiment.
+
+## api de vols simulée : client http et import des vols (séance 2)
+
+- **date :** 6 décembre 2026
+- **outil utilisé :** claude (assistant ia)
+- **branche / pull request :** `feat/api-vols`, `closes #33`
+
+### prompt
+
+le slide 18 du cours (code du client http), avec la demande de m'aider à l'adapter à notre projet : créer `Compagnie` avec `importerVolsDepuisApi` (étape 4 : gestion des exceptions), ajouter okhttp et jackson, et tester contre `mock-api`. j'ai donné le constructeur de ma classe `Vol` pour que l'import soit adapté.
+
+### ce que l'ia a produit
+
+- `FlightApiClient` (interface), `OffreVol` (record) et `HttpFlightApiClient` (okhttp + jackson), d'après le slide 18
+- `Compagnie` avec le client injecté par le constructeur et `importerVolsDepuisApi` avec try/catch sur `IOException`
+- le bloc `<dependencies>` du `pom.xml`
+
+### ce que j'ai vérifié et corrigé
+
+- **adaptation à notre `Vol` :** l'ordre du constructeur (`etat` avant les dates, puis le prix ajouté par main) a été respecté, l'état par défaut est "PREVU" (choix de notre équipe) et `dateHeureArrivee` est à `null` car l'api ne la fournit pas.
+- **pom.xml :** les deux dépendances étaient posées sans la balise `<dependencies>`, je les ai regroupées dedans, puis fusionnées avec junit et surefire de main.
+- **test réel :** serveur `jwebserver` lancé, `Main` affiche 1 vol importé ; serveur arrêté, le `catch` affiche l'erreur et le programme continue avec 0 vol.
+- **git :** le travail avait été commité sur `feat/reservation-annuler` par erreur, j'ai créé `feat/api-vols`.
+- **fusion avec main :** `Compagnie` existait déjà côté main (listes, statistiques), j'ai gardé sa version et réintégré l'attribut `api`, le constructeur `Compagnie(FlightApiClient)` et `importerVolsDepuisApi`, qui avaient disparu dans la résolution du conflit.
