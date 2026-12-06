@@ -29,8 +29,7 @@ class PassagerTest {
         Reservation r = new Reservation(1, "2026-12-04", "confirmée");
         passager.ajouterReservation(r);
         passager.annulerReservation(1);
-        assertEquals("annulée", r.getStatut());
-    }
+        assertEquals("ANNULEE", r.getStatut());    }
 
     @Test
     void numeroInexistant() {
@@ -41,5 +40,20 @@ class PassagerTest {
     void listeNonModifiable() {
         assertThrows(UnsupportedOperationException.class,
                 () -> passager.obtenirReservations().add(new Reservation(2, "2026-12-04", "confirmée")));
+    }
+
+    @Test
+    void doubleAnnulationRefusee() {
+        passager.ajouterReservation(new Reservation(1, "2026-12-04", "confirmée"));
+        passager.annulerReservation(1);                  // 1ʳᵉ annulation
+        assertFalse(passager.annulerReservation(1));    // 2ᵉ annulation : doit renvoyer false
+    }
+
+    @Test
+    void obtenirReservationParNumero() {
+        Reservation r = new Reservation(1, "2026-12-04", "confirmée");
+        passager.ajouterReservation(r);
+        assertEquals(r, passager.obtenirReservations(1));    // doit renvoyer r
+        assertNull(passager.obtenirReservations(99));        // numéro inconnu : doit renvoyer null
     }
 }
