@@ -1,5 +1,6 @@
 package org.example;
-
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ArrayList;
@@ -111,5 +112,14 @@ public class Compagnie {
         System.out.println("Passagers transportés : " + nombreDePassagersTransportes());
         System.out.printf("Chiffre d'affaires : %.2f €%n", chiffreAffaires());
         System.out.println("Destinations les plus populaires : " + destinationsLesPlusPopulaires(3));
+    }
+
+
+    public static List<Vol> importFlights(Path fichier) throws IOException {
+        throw new UnsupportedOperationException("importFlights() pas encore implémentée");
+    }
+
+    public static void saveReservationFile(Path fichier, Passager passager, Vol vol) throws IOException {
+        throw new UnsupportedOperationException("saveReservationFile() pas encore implémentée");
     }
 }
