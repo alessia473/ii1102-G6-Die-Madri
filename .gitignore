@@ -3,3 +3,5 @@
 *.iml
 out/
 .vscode/
+.env
+*.secret.properties
