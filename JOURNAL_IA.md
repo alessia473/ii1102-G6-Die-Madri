@@ -1,6 +1,7 @@
-﻿" Journal des contributions IA 
+﻿# Journal des contributions IA 
 | Date | Issue / PR | Outil | Demande faite à l'IA | Gardé | Rejeté / corrigé (pourquoi) |
 |------|------------|-------|----------------------|-------|-----------------------------|
+| 04/12 | #4 / #24 | Claude | Implémenter annulerReservation() et obtenirReservations() dans Passager, avec tests JUnit | Liste non modifiable, annulation par numéro avec retour true/false, ajouterReservation(), 5 tests | pom.xml invalide ; pas de recherche par numéro dans obtenirReservations() ; double annulation acceptée ; tests incomplets. Corrigé dans #28 (voir détail ci-dessous) |
 ## issue #4 : passager, annulerReservation() et obtenirReservations()
 
 - **date :** 4 décembre 2026
@@ -26,6 +27,13 @@ le texte de l'issue #4 : implémenter `annulerReservation()` et `obtenirReservat
 - **tests :** le fichier de test était au mauvais endroit (`src/main`), je l'ai déplacé dans `src/test/java/org/example`.
 - **git :** un conflit est apparu sur `Aeroport.java` et `Vol.java`, je l'ai résolu en gardant la version de ma branche, puisque ces fichiers ne concernent pas cette issue.
 
+- **pom.xml invalide** : la dépendance JUnit était placée en dehors d'une balise `<dependencies>`. Maven refusait le fichier (« Malformed POM »), donc le critère « `mvn test` sans erreur » n'était pas rempli. Ajout de `<dependencies>` et du plugin Surefire.
+- **double annulation acceptée** : `annulerReservation()` renvoyait `true` pour une réservation déjà annulée. Ajout d'une condition sur le statut, harmonisé en `"ANNULEE"` (cohérent avec `"ANNULE"` des vols).
+- **écart avec le sujet** : `obtenirReservations()` devait renvoyer une réservation à partir de son numéro. Ajout de la surcharge `obtenirReservations(int numeroReservation)`, qui renvoie la réservation ou `null`.
+- **tests incomplets** : ajout de `doubleAnnulationRefusee()` et `obtenirReservationParNumero()`. Les 7 tests passent.
+
+
 ### ce que je retiens
 
-le code généré est correct sur le fond, mais il faut vérifier l'énoncé et le diagramme avant de rédiger une issue, et relire l'organisation des fichiers (packages, dossiers de tests) que l'ia ne voit pas.
+-le code généré est correct sur le fond, mais il faut vérifier l'énoncé et le diagramme avant de rédiger une issue, et relire l'organisation des fichiers (packages, dossiers de tests) que l'ia ne voit pas.
+- les tests générés par l'IA passaient tous, mais ils ne vérifiaient pas les cas limites. Il faut relire le code de l'IA avant le merge, et vérifier soi-même que `mvn test` tourne vraiment.
