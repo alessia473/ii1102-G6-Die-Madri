@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -119,5 +120,69 @@ class CompagnieFichiersTest {
 
         assertEquals(2, vols.size());                        // combien de vols ?
         assertEquals("TO350", vols.get(0).getNumeroVol());     // le 1er vol n'a pas été supprimé
+    }
+    @Test //8
+    void saveCreeLeFichierAvecEntete(@TempDir Path dossier) throws IOException {
+        Path csv = dossier.resolve("passagers.csv");
+        Passager passager = new Passager("P1", "Lemont", "1 rue x", "0600000000", "N012J14");
+        passager.setPrenom("Paul");
+        Vol vol = new Vol("TO350", "Paris", "Rome", "PREVU",
+                LocalDateTime.of(2026, 12, 25, 10, 15), LocalDateTime.of(2026, 12, 25, 12, 15), 89.0);
+
+        Compagnie.saveReservationFile(csv, passager, vol);
+
+        List<String> lignes = Files.readAllLines(csv);
+        assertEquals(2, lignes.size());
+        assertEquals("Passeport;Nom;Prenom;CodeVol", lignes.get(0));
+        assertEquals("N012J14;Lemont;Paul;TO350", lignes.get(1));
+    }
+
+    @Test //9
+    void saveAjouteALaFinSansReecrireEntete(@TempDir Path dossier) throws IOException {
+        Path csv = dossier.resolve("passagers.csv");
+        Vol vol = new Vol("TO350", "Paris", "Rome", "PREVU",
+                LocalDateTime.of(2026, 12, 25, 10, 15), LocalDateTime.of(2026, 12, 25, 12, 15), 89.0);
+
+        Passager paul = new Passager("P1", "Lemont", "1 rue x", "0600000000", "N012J14");
+        paul.setPrenom("Paul");
+        Passager sarah = new Passager("P2", "Martin", "2 rue y", "0611111111", "AJ09090");
+        sarah.setPrenom("Sarah");
+
+        Compagnie.saveReservationFile(csv, paul, vol);
+        Compagnie.saveReservationFile(csv, sarah, vol);
+
+        List<String> lignes = Files.readAllLines(csv);
+        assertEquals(3, lignes.size());
+        assertEquals("Passeport;Nom;Prenom;CodeVol", lignes.get(0));
+        assertEquals("N012J14;Lemont;Paul;TO350", lignes.get(1));
+        assertEquals("AJ09090;Martin;Sarah;TO350", lignes.get(2));
+    }
+
+    @Test //10
+    void savePrenomAbsentDonneCaseVide(@TempDir Path dossier) throws IOException {
+        Path csv = dossier.resolve("passagers.csv");
+        Passager passager = new Passager("P1", "Lemont", "1 rue x", "0600000000", "N012J14");
+        // ⚠️ on n'appelle PAS setPrenom : le prénom reste null
+        Vol vol = new Vol("TO350", "Paris", "Rome", "PREVU",
+                LocalDateTime.of(2026, 12, 25, 10, 15), LocalDateTime.of(2026, 12, 25, 12, 15), 89.0);
+
+        Compagnie.saveReservationFile(csv, passager, vol);
+
+        List<String> lignes = Files.readAllLines(csv);
+        assertEquals("N012J14;Lemont;;TO350", lignes.get(1));
+    }
+
+    @Test //11
+    void saveConserveLesAccents(@TempDir Path dossier) throws IOException {
+        Path csv = dossier.resolve("passagers.csv");
+        Passager passager = new Passager("P1", "Lefèvre", "1 rue x", "0600000000", "N012J14");
+        passager.setPrenom("Hélène");
+        Vol vol = new Vol("TO350", "Paris", "Rome", "PREVU",
+                LocalDateTime.of(2026, 12, 25, 10, 15), LocalDateTime.of(2026, 12, 25, 12, 15), 89.0);
+
+        Compagnie.saveReservationFile(csv, passager, vol);
+
+        List<String> lignes = Files.readAllLines(csv, StandardCharsets.UTF_8);
+        assertEquals("N012J14;Lefèvre;Hélène;TO350", lignes.get(1));
     }
 }
