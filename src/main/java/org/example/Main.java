@@ -13,5 +13,8 @@ public class Main {
             // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
             System.out.println("i = " + i);
         }
+        Compagnie compagnie = new Compagnie(new HttpFlightApiClient());
+        compagnie.importerVolsDepuisApi("CDG", "FCO");
+        System.out.println(compagnie.getVols().size() + " vol(s) importé(s)");
     }
 }
