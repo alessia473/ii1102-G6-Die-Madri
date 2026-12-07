@@ -2,7 +2,7 @@
 | Date | Issue / PR | Outil | Demande faite à l'IA | Gardé | Rejeté / corrigé (pourquoi) |
 |------|------------|-------|----------------------|-------|-----------------------------|
 | 04/12 | #4 / #24 | Claude | Implémenter annulerReservation() et obtenirReservations() dans Passager, avec tests JUnit | Liste non modifiable, annulation par numéro avec retour true/false, ajouterReservation(), 5 tests | pom.xml invalide ; pas de recherche par numéro dans obtenirReservations() ; double annulation acceptée ; tests incomplets. Corrigé dans #28 (voir détail ci-dessous) |
-| 06/12 | #33 / #33 | Claude | Adapter le client http du slide 18 : FlightApiClient, OffreVol, HttpFlightApiClient et Compagnie.importerVolsDepuisApi avec gestion de l'IOException | Interface, record, client okhttp/jackson, try/catch sur IOException, dépendances du pom | Adapté à notre Vol (ordre du constructeur, prix, état PREVU) ; pom.xml mal structuré corrigé ; importerVolsDepuisApi perdue dans la fusion avec main, réintégrée à la main |
+| 06/12 | #33 / #33 | Claude | Adapter le client http du slide 18 : FlightApiClient, OffreVol, HttpFlightApiClient et Compagnie.importerVolsDepuisApi avec gestion de l'IOException | Interface, record, client okhttp/jackson, try/catch sur IOException, dépendances du pom | Adapté à notre Vol (ordre du constructeur, prix, état PREVU) ; pom.xml mal structuré corrigé ; importerVolsDepuisApi perdue dans la fusion avec main, réintégrée à la main.  ; relecture d'Alessia : arrivée à départ + 2 h (au lieu de null), DateTimeParseException gérée, Main nettoyé, test Mockito ajouté |
 
 ## issue #4 : passager, annulerReservation() et obtenirReservations()
 
@@ -58,8 +58,21 @@ le slide 18 du cours (code du client http), avec la demande de m'aider à l'adap
 
 ### ce que j'ai vérifié et corrigé
 
-- **adaptation à notre `Vol` :** l'ordre du constructeur (`etat` avant les dates, puis le prix ajouté par main) a été respecté, l'état par défaut est "PREVU" (choix de notre équipe) et `dateHeureArrivee` est à `null` car l'api ne la fournit pas.
+- **adaptation à notre `Vol` :** l'ordre du constructeur (`etat` avant les dates, puis le prix ajouté par main) a été respecté, l'état par défaut est "PREVU" (choix de notre équipe)  et `dateHeureArrivee` était à `null` car l'api ne la fournit pas (corrigé en relecture, voir ci-dessous).
 - **pom.xml :** les deux dépendances étaient posées sans la balise `<dependencies>`, je les ai regroupées dedans, puis fusionnées avec junit et surefire de main.
 - **test réel :** serveur `jwebserver` lancé, `Main` affiche 1 vol importé ; serveur arrêté, le `catch` affiche l'erreur et le programme continue avec 0 vol.
 - **git :** le travail avait été commité sur `feat/reservation-annuler` par erreur, j'ai créé `feat/api-vols`.
 - **fusion avec main :** `Compagnie` existait déjà côté main (listes, statistiques), j'ai gardé sa version et réintégré l'attribut `api`, le constructeur `Compagnie(FlightApiClient)` et `importerVolsDepuisApi`, qui avaient disparu dans la résolution du conflit.
+
+
+### relecture critique 
+
+**défauts trouvés et corrigés (commits e8b5b22 et 3d296ae) :**
+- **arrivée à `null`** : contraire à notre règle (arrivée = départ + 2 h), et `Avion.verifierDisponibilite()` aurait planté sur une valeur `null`. Corrigé : la date de départ est lue une seule fois, et l'arrivée vaut `depart.plusHours(2)`.
+- **date mal formée non gérée** : `LocalDateTime.parse()` peut lever une `DateTimeParseException`, que le `catch (IOException)` n'attrapait pas. Corrigé avec `catch (IOException | DateTimeParseException e)`.
+- **`Main`** contenait encore l'exemple d'IntelliJ, revenu lors de la fusion : retiré.
+- **pas de test sans réseau** : ajout de `CompagnieApiTest` avec Mockito (slide 28) : import réussi, valeurs du vol importé (état, dates, prix), API en panne → 0 vol sans plantage.
+
+**charte IA :** le commit `272c689`, qui contient le code généré (client HTTP, `Compagnie`), n'a pas la ligne `Assisted-by`. Elle figure seulement sur les commits suivants. On ne réécrit pas l'historique déjà poussé, donc on le signale ici.
+
+**ce qu'on retient :** l'IA a reproduit le code du cours correctement, mais elle ne connaissait ni nos règles d'équipe (arrivée + 2 h), ni les exceptions possibles d'un `parse()`. Un test Mockito permet de vérifier ces comportements sans dépendre du serveur.
