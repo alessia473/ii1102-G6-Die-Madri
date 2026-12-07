@@ -109,3 +109,13 @@ sur une branche jetable (`audit/bugs-annuler`, jamais poussée), j'ai injecté 4
 ### ce que je retiens
 
 un test qui passe ne prouve pas qu'il détecte les erreurs : il faut le mettre à l'épreuve en cassant le code. les tests de l'ia couvrent le cas simple (une seule réservation) mais pas les cas où plusieurs objets sont en jeu, et je dois penser moi-même à ces cas.
+
+## Bonus séance 2 : 
+- **Outil** : Claude
+- **Ce que l'IA a produit** : la classe `BaseDeDonnees` (connectDB, exportFlights, importFlightsDB, saveListPassengers, importPassengersDB), commit avec `Assisted-by: Claude`.
+- **Ce qu'on a écrit nous-mêmes [Humain]** : le schéma `schema.sql` (3 tables, clés primaires et étrangères) et les 3 tests `BaseDeDonneesTest`.
+- **Vérification** : les 3 tests utilisent une base H2 en mémoire (`jdbc:h2:mem:`) → 29 tests verts, la CI ne dépend d'aucun serveur.
+- **Relecture critique** :
+- quand on lit 'schema.sql' on découpe par ';' sauf que ça casse si il y a un ';' dans un commentaire par exemple.
+- on a créé 'reservations' mais on l'a pas encore utilisée dans le code.
+- Claude a ajouté `importPassengersDB`, qui n'était pas demandée. On l'a gardée car elle sert à vérifier `saveListPassengers` dans les tests.
