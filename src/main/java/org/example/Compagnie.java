@@ -5,11 +5,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 public class Compagnie {
     private List<Vol> vols;
     private List<Passager> passagers;
     private List<Reservation> reservations;
+    private FlightApiClient api;
 
     public Compagnie() {
         this.vols = new ArrayList<>();
@@ -17,6 +21,10 @@ public class Compagnie {
         this.reservations = new ArrayList<>();
     }
 
+    public Compagnie(FlightApiClient api) {
+        this();
+        this.api = api;
+    }
     public void ajouterVol(Vol vol) {
         vols.add(vol);
     }
@@ -39,6 +47,26 @@ public class Compagnie {
 
     public List<Reservation> getReservations() {
         return reservations;
+    }
+    public void importerVolsDepuisApi(String origine, String destination) {
+        try {
+            List<OffreVol> offres = api.rechercherVols(origine, destination);
+            for (OffreVol offre : offres) {
+                LocalDateTime depart = LocalDateTime.parse(offre.depart());
+                Vol vol = new Vol(
+                        offre.code(),
+                        offre.origine(),
+                        offre.destination(),
+                        "PREVU",
+                        depart,
+                        depart.plusHours(2),
+                        offre.prix()
+                );
+                vols.add(vol);
+            }
+        } catch (IOException | DateTimeParseException e) {
+            System.err.println("erreur lors de l'appel à l'api : " + e.getMessage());
+        }
     }
     // ===== Statistiques et rapports (bonus) =====
 
