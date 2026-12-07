@@ -1,13 +1,20 @@
 package org.example;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.ArrayList;
-import java.util.List;
-import java.io.IOException;
+import java.nio.file.StandardOpenOption;
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 public class Compagnie {
     private List<Vol> vols;
@@ -144,10 +151,70 @@ public class Compagnie {
 
 
     public static List<Vol> importFlights(Path fichier) throws IOException {
-        throw new UnsupportedOperationException("importFlights() pas encore implémentée");
+        Map<String, Vol> volsParCode = new LinkedHashMap<>();
+        List<String> lignes = Files.readAllLines(fichier, StandardCharsets.UTF_8);
+        int annee = LocalDate.now().getYear();
+
+        for (int i = 0; i < lignes.size(); i++) {
+            String ligne = lignes.get(i).strip();
+            if (i == 0 && ligne.startsWith("\uFEFF")) {
+                ligne = ligne.substring(1);
+            }
+            if (ligne.isEmpty()) {
+                continue;
+            }
+            if (i == 0 && ligne.startsWith("Code")) {
+                continue;
+            }
+            Vol vol = lireLigneVol(ligne, annee);
+            if (vol != null) {
+                volsParCode.put(vol.getNumeroVol(), vol);
+            }
+        }
+        return new ArrayList<>(volsParCode.values());
+    }
+
+    private static Vol lireLigneVol(String ligne, int annee) {
+        String[] champs = ligne.split(";", -1);
+        if (champs.length != 5) {
+            return null;
+        }
+        for (int j = 0; j < champs.length; j++) {
+            champs[j] = champs[j].strip();
+            if (champs[j].isEmpty()) {
+                return null;
+            }
+        }
+        try {
+            String[] jourMois = champs[3].split("-");
+            if (jourMois.length != 2) {
+                return null;
+            }
+            int jour = Integer.parseInt(jourMois[0]);
+            int mois = Integer.parseInt(jourMois[1]);
+            LocalTime heure = LocalTime.parse(champs[4]);
+            LocalDateTime depart = LocalDateTime.of(LocalDate.of(annee, mois, jour), heure);
+            return new Vol(champs[0], champs[1], champs[2], "PREVU", depart, depart.plusHours(2), 0.0);
+        } catch (NumberFormatException | DateTimeException e) {
+            return null;
+        }
     }
 
     public static void saveReservationFile(Path fichier, Passager passager, Vol vol) throws IOException {
-        throw new UnsupportedOperationException("saveReservationFile() pas encore implémentée");
+        Objects.requireNonNull(passager, "passager manquant");
+        Objects.requireNonNull(vol, "vol manquant");
+
+        String prenom = passager.getPrenom() == null ? "" : passager.getPrenom(); // règle R11
+        String ligne = passager.getPasseport() + ";" + passager.getNom() + ";" + prenom + ";" + vol.getNumeroVol();
+
+        StringBuilder contenu = new StringBuilder();
+        boolean nouveauFichier = Files.notExists(fichier) || Files.size(fichier) == 0;
+        if (nouveauFichier) {
+            contenu.append("Passeport;Nom;Prenom;CodeVol").append(System.lineSeparator()); // règle R9
+        }
+        contenu.append(ligne).append(System.lineSeparator());
+
+        Files.writeString(fichier, contenu, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 }
