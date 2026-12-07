@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 
 public class Compagnie {
     private List<Vol> vols;
@@ -50,18 +51,19 @@ public class Compagnie {
         try {
             List<OffreVol> offres = api.rechercherVols(origine, destination);
             for (OffreVol offre : offres) {
+                LocalDateTime depart = LocalDateTime.parse(offre.depart());
                 Vol vol = new Vol(
                         offre.code(),
                         offre.origine(),
                         offre.destination(),
                         "PREVU",
-                        LocalDateTime.parse(offre.depart()),
-                        null,
+                        depart,
+                        depart.plusHours(2),
                         offre.prix()
                 );
                 vols.add(vol);
             }
-        } catch (IOException e) {
+        } catch (IOException | DateTimeParseException e) {
             System.err.println("erreur lors de l'appel à l'api : " + e.getMessage());
         }
     }
