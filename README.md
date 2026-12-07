@@ -116,6 +116,11 @@ L'IA a été utilisée uniquement sur les tâches marquées « IA autorisée » 
 
 | Corrections de la PR API et test Mockito | |
 
+## Exercice git bisect
+
+Régression simulée sur une branche jetable `exercice/bisect` : 5 commits au-dessus de `main`, dont un au message trompeur (« docs: étape 3 ») qui réautorisait la double annulation d'une réservation dans `Passager.annulerReservation()`.
+Recherche avec `git bisect start`, `git bisect bad` (HEAD), `git bisect good main`, en relançant `mvn clean test` à chaque étape.
+Résultat : le commit fautif (`docs: étape 3`) a été trouvé en 2 tests. La branche jetable a ensuite été supprimée.
 
 
 \## Versions
