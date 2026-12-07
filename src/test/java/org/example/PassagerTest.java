@@ -56,4 +56,40 @@ class PassagerTest {
         assertEquals(r, passager.obtenirReservations(1));    // doit renvoyer r
         assertNull(passager.obtenirReservations(99));        // numéro inconnu : doit renvoyer null
     }
+    @Test
+    void annulerLaBonneReservationParmiPlusieurs() {
+        Reservation r1 = new Reservation(1, "2026-12-04", "confirmée");
+        Reservation r2 = new Reservation(2, "2026-12-04", "confirmée");
+        Reservation r3 = new Reservation(3, "2026-12-04", "confirmée");
+        passager.ajouterReservation(r1);
+        passager.ajouterReservation(r2);
+        passager.ajouterReservation(r3);
+
+        assertTrue(passager.annulerReservation(2));
+
+        assertEquals("confirmée", r1.getStatut());
+        assertEquals("ANNULEE", r2.getStatut());
+        assertEquals("confirmée", r3.getStatut());
+    }
+    @Test
+    void numeroInexistantAvecListeNonVide() {
+        Reservation r1 = new Reservation(1, "2026-12-04", "confirmée");
+        passager.ajouterReservation(r1);
+
+        assertFalse(passager.annulerReservation(99));
+        assertEquals("confirmée", r1.getStatut());
+    }
+    @Test
+    void obtenirLaBonneReservationParmiPlusieurs() {
+        Reservation r1 = new Reservation(1, "2026-12-04", "confirmée");
+        Reservation r2 = new Reservation(2, "2026-12-04", "confirmée");
+        Reservation r3 = new Reservation(3, "2026-12-04", "confirmée");
+        passager.ajouterReservation(r1);
+        passager.ajouterReservation(r2);
+        passager.ajouterReservation(r3);
+
+        assertEquals(r2, passager.obtenirReservations(2));
+        assertEquals(r3, passager.obtenirReservations(3));
+        assertNull(passager.obtenirReservations(99));
+    }
 }
