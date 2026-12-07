@@ -76,3 +76,35 @@ le slide 18 du cours (code du client http), avec la demande de m'aider à l'adap
 **charte IA :** le commit `272c689`, qui contient le code généré (client HTTP, `Compagnie`), n'a pas la ligne `Assisted-by`. Elle figure seulement sur les commits suivants. On ne réécrit pas l'historique déjà poussé, donc on le signale ici.
 
 **ce qu'on retient :** l'IA a reproduit le code du cours correctement, mais elle ne connaissait ni nos règles d'équipe (arrivée + 2 h), ni les exceptions possibles d'un `parse()`. Un test Mockito permet de vérifier ces comportements sans dépendre du serveur.
+
+## audit des tests de l'ia sur annulerReservation() (séance 2, slide 29)
+
+- **date :** 7 décembre 2026
+- **outil utilisé :** claude (assistant ia)
+- **branche / pull request :** `test/annuler-cas-limites`, `closes #35`
+
+### méthode
+
+sur une branche jetable (`audit/bugs-annuler`, jamais poussée), j'ai injecté 4 bugs un par un dans `annulerReservation()` et lancé `PassagerTest` après chacun, avec les 5 tests écrits par l'ia (pr #24) et mes 2 tests de la pr #28.
+
+| bug injecté | tests de l'ia rouges | mes tests rouges | détecté |
+|---|---|---|---|
+| A. double annulation autorisée | aucun | `doubleAnnulationRefusee` | oui, grâce à mon test seulement |
+| B. statut non modifié | `statutModifieApresAnnulation` | `doubleAnnulationRefusee` | oui, par l'ia et par moi |
+| C. condition sur le numéro inversée | `annulationReussie`, `statutModifieApresAnnulation` | aucun | oui, par l'ia |
+| D. toujours la 1re réservation annulée | aucun | `doubleAnnulationRefusee` | oui, mais par hasard : aucun test ne ciblait ce bug |
+
+### cas oubliés par l'ia
+
+- annuler une réservation quand la liste en contient **plusieurs** : tous les tests de l'ia n'utilisent qu'une seule réservation, donc « annuler la bonne » et « annuler toujours la première » étaient indiscernables
+- vérifier que **les autres réservations ne changent pas** de statut
+- numéro inexistant avec une liste **non vide** : `numeroInexistant` testait une liste vide, donc il ne pouvait pas voir le bug D
+- `obtenirReservations(int)` avec plusieurs réservations (mon test de la pr #28 n'en mettait qu'une)
+
+### tests ajoutés
+
+`annulerLaBonneReservationParmiPlusieurs`, `numeroInexistantAvecListeNonVide` et `obtenirLaBonneReservationParmiPlusieurs`. j'ai vérifié que `annulerLaBonneReservationParmiPlusieurs` devient rouge quand le bug D est réinjecté.
+
+### ce que je retiens
+
+un test qui passe ne prouve pas qu'il détecte les erreurs : il faut le mettre à l'épreuve en cassant le code. les tests de l'ia couvrent le cas simple (une seule réservation) mais pas les cas où plusieurs objets sont en jeu, et je dois penser moi-même à ces cas.
